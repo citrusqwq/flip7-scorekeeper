@@ -27,10 +27,13 @@ const app = document.querySelector('#app');
 const modal = document.querySelector('#modal');
 const storageKey = 'table.flip.score.v1';
 let expanded = false;
-const phoneScreen = matchMedia('(max-width:760px), (max-width:980px) and (max-height:520px) and (pointer:coarse)');
-const phone = () => phoneScreen.matches;
+const narrowScreen = matchMedia('(max-width:760px)');
+const widePhone = matchMedia('(orientation:landscape) and (min-width:480px) and (max-width:1024px) and (max-height:520px)');
+const landscape = () => widePhone.matches;
+const phone = () => narrowScreen.matches || landscape();
 let draft = null;
 let boardScroll = 0;
+let gridScroll = 0;
 const installed=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true;
 const hosted=!!document.querySelector('link[rel=manifest]')&&/^https?:$/.test(location.protocol);
 let offlineReady=false;
@@ -92,31 +95,35 @@ const disabled=value=>value?'disabled':'';
 const pressed=value=>'aria-pressed="'+Boolean(value)+'"';
 const finishLabel=()=>game().edit?t('Save changes','Speichern'):t('Finish round','Runde beenden');
 const rays='<svg width="25" height="25" viewBox="0 0 25 25" stroke="#ffce55" stroke-width="3.2" stroke-linecap="round" fill="none" aria-hidden="true"><path d="M4 10 5 3m6 11 7-8m-3 15 7-2"/></svg>';
-function header(){
+function roundTitle(){
   const g=game(), done=!g.edit&&table().winner;
+  return `<div class="round-title"><h1>${done?t('Final scores','Endstand'):(g.edit?t('Edit round ','Runde ändern '):t('Round ','Runde '))+roundNum()}${rays}</h1>
+    <button class="target" data-action="settings" title="${t('Change target','Ziel ändern')}">${icon('trophy',17)}${g.target} ${pts()}</button></div>`;
+}
+function header(){
+  const g=game();
   const rules=t('Rules','Regeln'),history=t('History','Verlauf'),settings=t('Settings','Einstellungen');
   if(draft) return `<div class="hand-nav">
     <button data-action="scores">${icon('chevron',22)}${t('Scores','Zurück')}</button>
     <h1>${t('Round ','Runde ')+roundNum()}</h1>
     <span class="game-label ${fies()?'pink':''}">${icon(fies()?'fies':'cards',17)}${modeName()}</span>
+    ${landscape()?entryMethod():''}
   </div>`;
+  const action=g.edit?`<button class="exit" data-action="cancel-edit">${icon('close',17)}${t('Cancel','Abbrechen')}</button>`:`<button class="newgame" data-action="new">${icon('plus',20)}${playLabel()}</button>`;
   return `<header>
     <div class="brand">${brandMark}<b>FLIP <em>7</em></b><span>${t('Scorekeeper','Punktezähler')}</span></div>
     <div class="mode" role="group" aria-label="${t('Game mode','Spielmodus')}">
       <button data-mode="classic" ${pressed(!fies())}>${icon('cards',21)}${t('Classic','Klassisch')}</button>
       <button data-mode="fies" ${pressed(fies())}>${icon('fies',21)}Voll Fies</button>
     </div>
+    ${landscape()?action:''}
     <nav class="nav">
       <button data-action="rules" aria-label="${rules}" title="${rules}">${icon('rules',20)}<span>${rules}</span></button>
       <button data-action="history" aria-label="${history}" title="${history}">${icon('history',21)}<span>${history}</span></button>
       <button class="gear" data-action="settings" aria-label="${settings}" title="${settings}">${icon('settings',21)}</button>
     </nav>
   </header>
-  <div class="toolbar">
-    <div class="round-title"><h1>${done?t('Final scores','Endstand'):(g.edit?t('Edit round ','Runde ändern '):t('Round ','Runde '))+roundNum()}${rays}</h1>
-    <button class="target" data-action="settings" title="${t('Change target','Ziel ändern')}">${icon('trophy',17)}${g.target} ${pts()}</button></div>
-    ${g.edit?`<button class="exit" data-action="cancel-edit">${icon('close',17)}${t('Cancel','Abbrechen')}</button>`:`<button class="newgame" data-action="new">${icon('plus',20)}${playLabel()}</button>`}
-  </div>
+  ${landscape()?'':`<div class="toolbar">${roundTitle()}${action}</div>`}
   ${!storageOK?`<p class="notice">${t('Browser storage is off. Keep this tab open to retain your scores.','Speichern ist deaktiviert. Lass diesen Tab offen, um die Punkte zu behalten.')}</p>`:''}
   ${!g.edit&&table().tie?`<p class="notice">${t('Tie at the top. Play another round with everyone.','Gleichstand! Spielt eine weitere Runde mit allen.')}</p>`:''}`;
 }
@@ -129,20 +136,22 @@ function board() {
   const expandLabel=expanded?t('Collapse scoreboard','Punktestand verkleinern'):t('Expand scoreboard','Punktestand vergrößern');
   const addLabel=t('Add player','Spieler hinzufügen');
   const count=order.length;
-  const cols=phone()? (count===1?1:count<=6?2:count<=12?3:4):
+  const cols=landscape()? (count<=6?count:Math.min(6,Math.ceil(count/2))):
+    phone()? (count===1?1:count<=6?2:count<=12?3:4):
     count<=3 ? count : count===4 ? 2 : Math.max(3,Math.ceil(count/3));
   const wideCols=Math.ceil(count/Math.ceil(count/6));
   const heading=phone()&&done ? name(table().winner)+t(' wins!',' gewinnt!') : t('Scoreboard','Punktestand');
   const progress=phone()?`<b>${num} ${t('of','von')} ${count} ${t('scored','gewertet')}</b><small>${t('Skipped players get 0','Übersprungen = 0')}</small>`:
     num?`<b>${num}</b> ${t('scored','gewertet')}`:t('Skipped = 0','Übersprungen = 0');
   return `<section class="panel board">
-    <div class="panel-head"><h2 title="${heading}">${heading}</h2>
+    <div class="panel-head">${landscape()&&!done?roundTitle():`<h2 title="${heading}">${heading}</h2>`}
     <div class="board-actions">
+      ${landscape()?'<button class="link jump" aria-controls="standings" hidden></button>':''}
       ${g.edit||done?'':`<button class="link" data-action="players" aria-label="${edit}" title="${edit}">${icon('edit',17)}<span>${phone()?edit:t('Edit','Ändern')}</span></button>`}
       ${!phone()&&!done&&!g.edit&&count<18?`<button class="link" data-action="add" aria-label="${addLabel}" title="${addLabel}">${icon('plus',20)}<span>${t('Add','Neu')}</span></button>`:''}
       ${phone()?'':`<button class="link expand" data-action="expand" aria-label="${expandLabel}" title="${expandLabel}" aria-expanded="${expanded}">${icon(expanded?'shrink':'expand',20)}</button>`}
     </div></div>
-    <div class="players" data-count="${count}" style="--cols:${cols};--rows:${Math.ceil(count/cols)};--wide-cols:${wideCols}">
+    <div id="standings" class="${landscape()?'player-grid':'players'}" data-count="${count}" style="--cols:${cols};--rows:${Math.ceil(count/cols)};--wide-cols:${wideCols}">
     ${order.map(p=>{
       const h=live[p.id],total=totals[p.id],sel=!phone()&&!expanded&&!done&&p.id===g.active;
       const leadLabel=leaderIds.length>1?t('Tied for first','Geteilte Führung'):t('Leader','Führung');
@@ -221,6 +230,13 @@ function megaTarget(h) {
   return '<select class="target-select" id="victim" aria-label="Flip 7"><option value="">+15 · '+name(active())+'</option>'+
     g.players.filter(p=>p.id!==g.active).map(p=>'<option value="'+p.id+'" '+(h.victim===p.id?'selected':'')+'>−15 · '+name(p)+'</option>').join('')+'</select>';
 }
+function entryMethod(){
+  const cardsOn=curr().type==='cards';
+  return `<div class="method" role="group" aria-label="${t('Score entry','Eingabe')}">
+     <button data-entry="cards" ${pressed(cardsOn)}>${icon('cards',18)}${t('Cards','Karten')}</button>
+     <button data-entry="points" ${pressed(!cardsOn)}>${icon('calculator',17)}${t('Manual','Manuell')}</button>
+    </div>`;
+}
 function handPanel(){
   const g=game(),h=curr(),p=active(),cardsOn=h.type==='cards',winner=table().winner;
   if(winner&&!g.edit) return `<section class="panel win">${icon('trophy',58)}${avatar(winner.avatar)}<h2>${name(winner)} ${g.players.length>1?t('wins!','gewinnt!'):t('reached the target!','erreicht das Ziel!')}</h2><h3>${table().max} ${pts()} · ${g.rounds.length} ${t('rounds','Runden')}</h3><button class="button save" data-action="new">${icon('new')}${t('Play again','Noch einmal')}</button></section>`;
@@ -229,31 +245,63 @@ function handPanel(){
   const prior=table().totals[p.id]-(g.edit?Scores.round(g.rounds[g.edit.index],state.mode,g.mega)[p.id]||0:0);
   const person=phone()?`<div class="person">${avatar(p.avatar)}<div><h2 title="${name(p)}">${name(p)}</h2><span>${prior} ${pts()}</span></div></div>`:
     `<h2 title="${name(p)}">${t(name(p)+'’s hand','Hand von '+name(p))}</h2>`;
-  const head=`<div class="panel-head">${person}
-    <div class="method" role="group" aria-label="${t('Score entry','Eingabe')}">
-     <button data-entry="cards" ${pressed(cardsOn)}>${icon('cards',18)}${t('Cards','Karten')}</button>
-     <button data-entry="points" ${pressed(!cardsOn)}>${icon('calculator',17)}${t('Manual','Manuell')}</button>
-    </div></div>`;
+  const head=landscape()?'':`<div class="panel-head">${person}${entryMethod()}</div>`;
   return `${phone()?head:''}<section class="panel hand ${fies()?'fies':''}">
     ${phone()?'':head}
     ${cardsOn?cards(h):manual(h)}
-    ${megaTarget(h)}
+    ${landscape()?'':megaTarget(h)}
     <div class="results">
+     ${landscape()?person+megaTarget(h):''}
      <div class="current"><span>${t('Round score','Rundenpunkte')}${deduct?' (−15)':''}</span><strong aria-live="polite"><span id="score">${score}</span> <small>${pts()}</small></strong></div>
      <button class="button save" data-action="save" ${disabled(!cardsOn&&!h.bust&&!/^-?\d+$/.test(h.points))}>${icon('check',21)}${t('Save score','Speichern')}</button>
     </div>
   </section>`;
+}
+// The board scrolls independently of the round controls. Count the cards
+// outside the visible area, including incomplete rows on smaller screens.
+const gridObserver=new ResizeObserver(([entry])=>updateJump(entry.target));
+function updateJump(grid){
+  if(!grid.isConnected)return;
+  const jump=app.querySelector('.jump');
+  const max=grid.scrollHeight-grid.clientHeight;
+  jump.hidden=max<2;
+  if(jump.hidden)return;
+  const above=grid.scrollTop>=max-1;
+  const cards=Array.from(grid.children);
+  const last=cards[cards.length-1];
+  const bottom=last.offsetTop+last.offsetHeight-(max-grid.scrollTop);
+  const n=cards.filter(card=>above?card.offsetTop<grid.scrollTop:card.offsetTop+card.offsetHeight>bottom).length;
+  const label=above?t(n+(n===1?' player above':' players above'),n+' Spieler oben'):
+    t(n+(n===1?' more player':' more players'),n+(n===1?' weiterer Spieler':' weitere Spieler'));
+  if(jump.textContent!==label){
+    jump.classList.toggle('above',above);
+    jump.innerHTML=icon('chevron',16)+label;
+  }
+}
+function watchStandings(grid){
+  const jump=app.querySelector('.jump');
+  jump.onclick=()=>{
+    const bottom=grid.scrollTop+grid.clientHeight;
+    const next=Array.from(grid.children).find(card=>card.offsetTop>grid.scrollTop+1&&card.offsetTop+card.offsetHeight>bottom);
+    const top=jump.classList.contains('above')?0:next?next.offsetTop-1:grid.scrollHeight;
+    grid.scrollTo({top,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  };
+  grid.addEventListener('scroll',()=>updateJump(grid),{passive:true});
+  gridObserver.observe(grid);
 }
 function render() {
   const focus=document.activeElement;
   const lastKey=focus?.matches('button:focus-visible')?Object.keys(focus.dataset)[0]:null;
   document.documentElement.lang=state.lang;
   app.classList.toggle('phone',phone());
+  app.classList.toggle('landscape',landscape());
   app.classList.toggle('entry-open',!!draft);
   app.classList.toggle('expanded',expanded);
   app.classList.toggle('large-group',game().players.length>9);
   const panels=phone()?(draft?handPanel():board()):board()+(expanded?'':handPanel());
+  gridObserver.disconnect();
   app.innerHTML=header()+'<main class="panels">'+panels+'</main>';
+  if(landscape()&&!draft)watchStandings(app.querySelector('#standings'));
   if(lastKey) app.querySelector('[data-'+lastKey+'="'+focus.dataset[lastKey]+'"]')?.focus({preventScroll:true});
   storeGame();
 }
@@ -269,10 +317,14 @@ function update(h,dirty=true) {
 // pending changes, and a reload restores an open hand in this tab only.
 function rememberHand(push=false){
   try{
-    const data={flipHand:{mode:state.mode,round:roundNum(),edit:!!game().edit,id:game().active,hand:draft,scroll:boardScroll}};
+    const data={flipHand:{mode:state.mode,round:roundNum(),edit:!!game().edit,id:game().active,hand:draft,scroll:boardScroll,gridScroll}};
     if(push)history.pushState(data,'');
     else if(history.state?.flipHand)history.replaceState(data,'');
   }catch{} // Local file viewers may disallow history entries.
+}
+function restoreBoardPosition(){
+  if(landscape())app.querySelector('#standings').scrollTop=gridScroll;
+  else window.scrollTo(0,boardScroll);
 }
 function restoreScreen(){
   const s=history.state?.flipHand;
@@ -280,10 +332,12 @@ function restoreScreen(){
       (!table().winner||game().edit)&&game().players.some(p=>p.id===s.id)){
     game().active=s.id;
     boardScroll=s.scroll;
+    gridScroll=s.gridScroll||0;
     draft=s.hand;
   }else draft=null;
   render();
-  if(phone())window.scrollTo(0,draft?0:boardScroll);
+  if(phone()&&!draft)restoreBoardPosition();
+  else if(draft)window.scrollTo(0,0);
 }
 function showScores(){
   if(!draft)return;
@@ -294,10 +348,11 @@ function showScores(){
   }
   draft=null;
   render();
-  window.scrollTo(0,boardScroll);
+  restoreBoardPosition();
 }
 window.addEventListener('popstate',restoreScreen);
-phoneScreen.addEventListener('change',()=>{
+function adaptLayout(){
+  if(app.classList.contains('landscape')===landscape()&&app.classList.contains('phone')===phone())return;
   if(draft&&!phone()){
     working()[game().active]=draft;
     draft=null;
@@ -305,12 +360,16 @@ phoneScreen.addEventListener('change',()=>{
   }
   expanded=false;
   render();
-});
+  if(modal.open&&modal.classList.contains('round-review'))review();
+}
+narrowScreen.addEventListener('change',adaptLayout);
+widePhone.addEventListener('change',adaptLayout);
 function selectPlayer(id){
   expanded=false;
   game().active=id;
   if(phone()){
     boardScroll=window.scrollY;
+    gridScroll=app.querySelector('#standings').scrollTop;
     draft=clone(working()[id]||Scores.empty(game().entry));
     rememberHand(true);
     window.scrollTo(0,0);
@@ -398,17 +457,21 @@ function review(){
   const {order,totals,scores,leaderIds}=Scores.scoreboard(g,state.mode,true);
   const drafts=Object.values(hands).some(h=>hasEntry(h)&&!h.saved);
   const reminder=drafts?`<p class="notice">${t('This review includes unsaved hands marked Draft. Go back to change or clear them.','Diese Übersicht enthält offene Hände. Gehe zurück, um sie zu ändern oder zu leeren.')}</p>`:'';
-  const body=order.map(p=>{
+  const rows=order.map(p=>{
     const h=hands[p.id],val=scores[p.id],total=totals[p.id];
     const info=!hasEntry(h)?t('Skipped','Ausgelassen'):!h.saved?t('Draft','Offen'):h.bust?t('Bust','Verzockt'):Scores.flip(h)?'Flip 7!':'';
     const crown=phone()&&leaderIds.includes(p.id)?`<span class="review-crown">${icon('crown',20)}</span>`:'';
     const note=phone()&&(!hasEntry(h)||h.saved&&!h.bust)?'':info;
     return `<div class="summary-row">${avatar(p.avatar)}<span class="name" title="${name(p)}">${name(p)}</span>${note?`<span class="small">${note}</span>`:''}<span class="status ${val<0?'busted':val?'':'zero'}">${val?signed(val):'0'}</span><b>${crown}${total}</b></div>`;
-  }).join('');
+  });
   const title=phone()&&!g.edit?t('Finish round '+roundNum()+'?','Runde '+roundNum()+' beenden?'):t('Round ','Runde ')+roundNum();
-  const labels=phone()?`<p class="hint">${t('Unscored players receive 0 points.','Nicht gewertete Spieler erhalten 0 Punkte.')}</p><div class="summary-head small"><span>${t('Player','Spieler')}</span><span>${t('Round','Runde')}</span><span>${t('Total','Gesamt')}</span></div>`:
+  const hint=phone()?`<p class="hint">${t('Unscored players receive 0 points.','Nicht gewertete Spieler erhalten 0 Punkte.')}</p>`:'';
+  const labels=phone()?`<div class="summary-head small"><span>${t('Player','Spieler')}</span><span>${t('Round','Runde')}</span><span>${t('Total','Gesamt')}</span></div>`:
     `<div class="row small"><span>${t('Player','Spieler')}</span><span>${t('Round / Total','Runde / Gesamt')}</span></div>`;
-  formDialog(title,`${reminder}${labels}<div class="summary">${body}</div>`,g.edit?finishLabel():t('Confirm round','Runde bestätigen'),(fd,error)=>{
+  const column=group=>`<div class="summary-column">${labels}<div class="summary">${group.join('')}</div></div>`;
+  const half=Math.ceil(rows.length/2);
+  const body=landscape()&&rows.length>1?column(rows.slice(0,half))+column(rows.slice(half)):column(rows);
+  formDialog(title,`${reminder}${hint}<div class="review-list">${body}</div>`,g.edit?finishLabel():t('Confirm round','Runde bestätigen'),(fd,error)=>{
     const num=roundNum(),editing=!!g.edit;
     if(!Scores.finish(g)){
       if(Object.values(hands).filter(Scores.flip).length>1)return error(t('Only one player can Flip 7. Go back to correct the hands.','Nur ein Flip 7 ist möglich. Gehe zurück und korrigiere die Karten.'));
@@ -419,6 +482,10 @@ function review(){
     if(!table().winner&&curr().type==='points')focusPoints();
   },'primary',t('Back','Zurück'));
   modal.classList.add('round-review');
+  if(landscape()){
+    modal.querySelector('#modal-title').after(modal.querySelector('.hint'));
+    modal.querySelector('.primary').insertAdjacentHTML('afterbegin',icon('check'));
+  }
 }
 function showHistory() {
   const g=game();

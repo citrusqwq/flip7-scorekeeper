@@ -17,6 +17,8 @@ The scoreboard ranks players by points. Players tied for the lead share the crow
 
 ## On a phone
 
+Rotate the phone to landscape to see up to six players in a row. Larger groups use compact rows. When the cards overflow, swipe within the scoreboard or tap the player count with the arrow. The round controls stay in view. Tap a player to enter cards on the left and see the live round score on the right. You can rotate the phone while entering a hand.
+
 Open the hosted app in Safari or Chrome and use the browser’s home screen or install option. Launch it once with an internet connection and check **Settings** for **Ready for offline play**. The rulebook links require a connection.
 
 Games are saved in local browser storage. Each device, browser profile and website address can have its own games. A shared link opens the app without sharing your scores. Clearing site data removes saved games.

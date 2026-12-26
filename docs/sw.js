@@ -1,10 +1,10 @@
 'use strict';
 // Only the app shell is stored. Games stay in localStorage. Never cache a sign-in
 // page, a redirect or a URL containing private query parameters.
-const version='flip7-shell-1';
+const version='flip7-shell-2';
 const urlFor=file=>new URL(file,self.registration.scope).href;
 const home=urlFor('./');
-const files=['./','style.css','phone.css','app.js','scoring.js','art.js','outfit.woff2',
+const files=['./','style.css','phone.css','landscape.css','app.js','scoring.js','art.js','outfit.woff2',
   'manifest.webmanifest','apple-touch-icon.png','icon-192.png','icon-512.png','maskable.png'].map(urlFor);
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const entries=await Promise.all(files.map(async url=>{
