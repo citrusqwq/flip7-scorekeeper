@@ -1,0 +1,13 @@
+# Generated standalone build
+/Flip-7-Scorekeeper.html
+*.zip
+
+# Local tools and private configuration
+.DS_Store
+.env
+.env.*
+.openai/
+.vscode/
+.idea/
+node_modules/
+*.log

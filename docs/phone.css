@@ -1,0 +1,226 @@
+/* One screen at a time, with room for the notch and the home indicator. */
+.page.phone {
+  --pad:clamp(12px,4vw,18px);
+  --safe-bottom:max(18px,env(safe-area-inset-bottom));
+  width:min(100%,560px);min-height:100vh;min-height:100dvh;
+  display:flex;flex-direction:column;
+  padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) var(--safe-bottom) max(12px,env(safe-area-inset-left));
+}
+.phone header{display:grid;grid-template-columns:1fr auto;height:auto;gap:8px;border:0;padding:0 4px}
+.phone .brand{gap:6px}
+.phone .brand b{font-size:1.55rem}
+.phone .brand-mark{width:40px;height:42px}
+.phone .brand span,.phone .nav span,.phone .method svg{display:none}
+.phone .nav{gap:3px;margin-right:-7px}
+.phone .nav button{width:44px;height:48px;border:0}
+.phone .nav svg{width:22px;height:22px}
+.phone .mode{grid-row:2;grid-column:span 2;padding:4px;gap:0}
+.phone .mode button{flex:1;min-width:0;min-height:40px;font-size:1rem}
+.phone .toolbar{padding:10px 4px 12px;gap:7px;min-height:64px}
+.phone .round-title{gap:clamp(17px,6.8vw,28px)}
+.phone h1{font-size:clamp(1.48rem,7.65vw,2.1rem);letter-spacing:-.045em}
+.phone h1 svg{width:19px;right:-16px;top:-9px}
+.phone .toolbar:has(.exit) h1,.phone:lang(de) .toolbar h1{font-size:clamp(1.2rem,6.1vw,1.8rem)}
+.phone .toolbar:has(.exit) h1 svg{display:none}
+.phone .toolbar:has(.exit) .round-title{gap:10px}
+.phone .newgame,.phone .exit,.phone .target{gap:5px;padding:0 11px;font-size:.854rem;min-height:37px;white-space:nowrap;position:relative}
+.phone .newgame svg,.phone .exit svg{width:17px}
+.phone .target{min-height:32px}
+.phone .target svg{width:15px}
+.phone .newgame:after,.phone .target:after,.phone .exit:after,.phone .method button:after,.phone .reset:after{content:"";position:absolute;inset:-5px 0}
+.phone .panels{display:flex;flex-direction:column;flex:1 0 auto;gap:0}
+.phone .panel{border-radius:23px;width:100%;padding:11px var(--pad) 18px;box-shadow:0 3px 0 #b6cec0,0 6px 12px #002e2633;flex:1 0 auto}
+.phone .board .panel-head{min-height:42px;margin:0 0 4px}
+.phone .board h2{font-size:clamp(1.14rem,5.55vw,1.5rem);letter-spacing:-.035em}
+.phone .board .link{min-height:42px;font-size:.9rem;gap:5px}
+.phone .board .link span{display:inline}
+.phone .board .players {
+  --space:10px;--min-row:98px;
+  min-height:0;grid-template-columns:repeat(var(--cols),minmax(0,1fr));
+  grid-template-rows:repeat(var(--rows),minmax(var(--min-row),1fr));
+  gap:calc(var(--space) + 2px) var(--space);
+}
+.phone .board .players:has(.player:nth-child(7)){--space:7px;--min-row:93px}
+.phone .board .players:has(.player:nth-child(13)){--space:6px;--min-row:90px}
+.phone .board .players[data-count="1"]{grid-template-columns:minmax(0,275px);grid-template-rows:minmax(185px,350px)}
+.phone .player{border-radius:15px}
+.phone .player::before{inset:4px;border-radius:11px}
+.phone .players:not(:has(.player:nth-child(7))) .card-face{gap:2.1cqh;padding-bottom:0}
+.phone .players:not(:has(.player:nth-child(7))) .avatar{display:block;width:min(34cqh,39cqw,76px);margin-bottom:0}
+.phone .players:not(:has(.player:nth-child(7))) .name{font-size:clamp(.92rem,min(15cqh,16cqw,calc(155cqw / var(--chars))),1.6rem)}
+.phone .players:not(:has(.player:nth-child(7))) .score{font-size:clamp(1.68rem,min(31cqh,36cqw,calc(130cqw / var(--digits))),3.5rem)}
+.phone .players:not(:has(.player:nth-child(7))) .status {
+  position:absolute;top:clamp(10px,11cqh,17px);left:clamp(8px,6cqw,13px);
+  transform:none;bottom:auto;font-size:clamp(.65rem,7.7cqw,.85rem);font-weight:700;gap:1px;
+}
+.phone .players:not(:has(.player:nth-child(7))) .leader{--offset:clamp(8px,8cqh,13px)}
+.phone .players:not(:has(.player:nth-child(7))) .leader svg{width:clamp(17px,17cqmin,28px)}
+.phone .players:has(.player:nth-child(7)) .player{border-radius:12px}
+.phone .players:has(.player:nth-child(7)) .player::before{inset:3px;border-radius:9px}
+.phone .players:has(.player:nth-child(7)) .leader{--offset:6px}
+.phone .players:has(.player:nth-child(7)) .leader svg{width:clamp(13px,16cqmin,20px)}
+.phone .players:has(.player:nth-child(7)) .avatar{display:block;width:min(27cqh,34cqw,54px)}
+.phone .players:has(.player:nth-child(7)):has(.status) .avatar{width:min(22cqh,32cqw,54px)}
+.phone .players:has(.player:nth-child(7)) .name{font-size:clamp(.73rem,min(14cqh,calc(152cqw / var(--chars))),1.2rem)}
+.phone .players:has(.player:nth-child(7)) .score{font-size:clamp(1.1rem,min(24cqh,calc(135cqw / var(--digits))),2.3rem)}
+.phone .players:has(.player:nth-child(7)) .status{font-size:clamp(.65rem,10cqh,.8rem);bottom:6cqh}
+.phone .players:has(.player:nth-child(7)):has(.status) .card-face{padding-bottom:12cqh;gap:1px}
+.phone .foot{margin-top:15px;padding-top:16px;min-height:0;gap:6px;flex-wrap:nowrap}
+.phone .scored b{display:block;font-size:1rem;letter-spacing:-.02em}
+.phone .scored small{display:block;font-size:.799rem;margin-top:3px}
+.phone .finish{font-size:1.02rem;min-height:51px;flex:0 0 50%;padding:0 8px;gap:6px;border-radius:14px}
+.phone .finish svg{width:19px;height:19px}
+.phone .foot>.link{padding-inline:3px}
+.phone .notice{font-size:.875rem;margin:0 0 9px}
+
+/* Player and mode stay visible above the large four-column hand. */
+.hand-nav,.hand-nav button,.game-label,.phone .person{display:flex;align-items:center}
+.hand-nav{display:grid;grid-template-columns:1fr auto 1fr;color:var(--cream);padding:0 4px;min-height:48px}
+.hand-nav button{gap:4px;justify-content:flex-start;justify-self:start;margin-left:-4px;min-height:44px;font-size:1rem;font-weight:600}
+.phone .hand-nav h1{font-size:1.22rem;letter-spacing:-.02em}
+.game-label{justify-self:end;background:#073f36;gap:5px;font-size:.85rem;font-weight:650;padding:7px 11px;border-radius:12px}
+.game-label.pink{color:#ffd8e2}
+.phone .panels>.panel-head{color:var(--cream);padding:11px 5px 18px;gap:8px}
+.phone .person,.phone .person>div{min-width:0}
+.phone .person{gap:11px}
+.phone .person h2{font-size:1.6rem;letter-spacing:-.035em}
+.phone .person .avatar{width:54px}
+.phone .person span{color:#c3e6db;font-size:.95rem;font-weight:550}
+.phone .method{background:#063d36;border:1px solid #437867;gap:2px;padding:4px;border-radius:13px;width:49%;max-width:198px}
+.phone .method button{padding:0;min-height:36px;font-size:.94rem;color:#d9f0e5;flex:1;position:relative}
+.phone .method button[aria-pressed=true]{color:var(--green);background:var(--cream)}
+.phone .hand{min-height:0;position:static;padding-top:var(--pad)}
+.phone .card-area{justify-content:flex-start;flex:1 0 auto}
+.phone .card-area>div:first-child{display:flex;flex-direction:column;flex:1 0 auto}
+.phone .section-title{gap:9px;min-height:32px;margin:0 0 12px}
+.phone .section-title h3{font-size:clamp(1.03rem,5.04vw,1.25rem);font-weight:700;letter-spacing:-.03em}
+.phone .section-title .count{font-size:.86rem;color:#176b54;min-height:27px;padding:2px 10px;white-space:nowrap}
+.phone .section-title .count.on{color:#815003}
+.phone .reset{position:relative;font-size:.94rem;min-height:34px;padding-left:4px}
+.phone .numbers{
+  grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(47px,1fr));
+  flex:1 0 auto;gap:13px 9px;
+}
+.phone .numbers .tile,.phone .numbers .bonus{height:auto;min-height:47px;border-radius:12px}
+.phone .numbers .tile{font-size:clamp(1.65rem,min(8.7vw,4.35dvh),2.6rem)}
+.phone .numbers .digit{font-weight:850}
+.phone .numbers .tile[aria-pressed=true]::after{width:15px;height:15px;line-height:15px;right:-5px;bottom:-5px;font-size:.72rem}
+.phone .numbers .bonus{font-size:1.42rem}
+.phone .numbers .bonus small{font-size:.935rem}
+.phone .hand:not(.fies) .bonus{grid-column:span 3;flex-direction:row;gap:9px}
+.phone .hand:not(.fies) .bonus small{font-size:1.13rem}
+.phone .numbers .tile[data-num="lucky"]{font-size:clamp(1.44rem,min(7.7vw,3.8dvh),2.13rem)}
+.phone .numbers .tile[data-num="lucky"] small{font-size:.82rem;gap:4px}
+.phone .numbers .tile[data-num="lucky"] small svg{display:block}
+.phone .card-area>div+div .section-title{margin:clamp(14px,3.1dvh,26px) 0 10px;flex-wrap:wrap;row-gap:5px}
+.phone .card-area>div+div .section-title h3{font-size:clamp(1rem,4.87vw,1.25rem)}
+.phone .calc-line{flex:1;min-width:120px;font-size:.925rem;line-height:1.18}
+.phone .calc-line.warning{min-width:100%;text-align:left}
+.phone .modifiers{gap:clamp(5px,1.75vw,9px)}
+.phone .modifiers .tile{height:clamp(46px,6.5dvh,60px);font-size:clamp(1rem,4.7vw,1.26rem);border-radius:10px}
+.phone .modifiers .tile[aria-pressed=true]::after{width:14px;height:14px;line-height:14px;bottom:-4px;right:-4px;font-size:.65rem;background:var(--color);color:white;border:2px solid white}
+.phone .results{min-height:0;margin-top:clamp(15px,3.5dvh,31px);padding-top:clamp(13px,2.6dvh,24px)}
+.phone .results .save{min-width:58%;min-height:clamp(48px,6.75dvh,60px);font-size:1.11rem;padding:0 8px;gap:7px;border-radius:15px}
+.phone .results .save svg{width:22px;height:22px}
+.phone .current>span{font-size:.925rem}
+.phone .current strong{font-size:clamp(2rem,5.3dvh,2.85rem)}
+.phone .current strong small{font-size:1.1rem}
+.phone .manual{padding-top:0}
+.phone .keypad{grid-auto-rows:minmax(48px,1fr);flex:1;max-height:380px}
+.phone .manual input{height:64px}
+.phone #victim{margin-top:16px}
+
+/* Dialogs slide up from the bottom. Keep the primary action close to the thumb. */
+body:has(.phone) dialog{
+  margin:auto auto 0;width:min(100%,560px);max-width:100%;
+  max-height:calc(100dvh - max(14px,env(safe-area-inset-top)));
+  padding:22px clamp(15px,5.75vw,24px) max(25px,calc(env(safe-area-inset-bottom) + 17px));
+  border-radius:28px 28px 0 0;overscroll-behavior:contain;
+}
+body:has(.phone) dialog::backdrop{background:#032c24a1;backdrop-filter:none}
+body:has(.phone) .dialog-head{margin-bottom:14px}
+body:has(.phone) .dialog-head h2{font-size:clamp(1.3rem,6.6vw,1.66rem);letter-spacing:-.04em}
+body:has(.phone) .circle{width:41px;height:41px}
+body:has(.phone) .dialog-foot{
+  position:sticky;bottom:-1px;margin:12px 0 0;padding-top:12px;gap:10px;
+  background:var(--cream);box-shadow:0 12px 0 0 var(--cream);flex-wrap:nowrap;z-index:3
+}
+body:has(.phone) .dialog-foot .button{padding:0 10px;min-height:51px;flex:1}
+body:has(.phone) .dialog-foot .cancel{flex:0 1 32%}
+body:has(.phone) .round-review .dialog-head{margin-bottom:7px}
+body:has(.phone) .round-review .hint{font-size:1rem;margin:0 0 21px}
+.summary-head{display:grid;grid-template-columns:1fr auto 28%;text-align:right;padding-bottom:10px;border-bottom:1px solid var(--line)}
+.summary-head span:first-child{text-align:left}
+body:has(.phone) .summary{gap:0}
+body:has(.phone) .summary-row{gap:0;min-height:60px}
+body:has(.phone) .summary-row .name{padding:0 9px;font-size:1.16rem}
+body:has(.phone) .summary-row .status{font-size:1.08rem;font-weight:650}
+body:has(.phone) .summary-row .zero{color:var(--muted)}
+body:has(.phone) .summary-row .small{font-size:.77rem;margin-right:6px}
+body:has(.phone) .summary-row b{display:flex;align-items:center;justify-content:flex-end;gap:7px;min-width:28%;font-size:1.48rem}
+.review-crown svg{color:#ffca40;stroke:#885e19;transform:rotate(11deg);stroke-width:1.5}
+body:has(.phone) #toast{top:max(15px,env(safe-area-inset-top));width:max-content}
+@media(max-height:745px){
+ .phone header{gap:3px}
+ .phone .nav button{height:42px}
+ .phone .mode button{min-height:36px}
+ .phone .toolbar{min-height:55px;padding-block:7px 9px}
+ .phone .board,.phone .hand{padding-block:7px 13px}
+ .phone .board .panel-head{min-height:38px;margin-bottom:1px}
+ .phone .board .players{--min-row:92px;--space:8px}
+ .phone .foot{margin-top:11px;padding-top:10px}
+ .phone .finish{min-height:45px}
+ .phone .panels>.panel-head{padding-block:5px 12px}
+ .phone .person .avatar{width:46px}
+ .phone .person h2{font-size:1.35rem}
+ .phone .section-title{margin-bottom:7px}
+ .phone .numbers{gap:10px 8px}
+ .phone .card-area>div+div .section-title{margin-block:12px 6px}
+ .phone .results{margin-top:14px;padding-top:10px}
+ .phone .current>span{font-size:.82rem;margin-bottom:1px}
+ body:has(.phone) .summary-row{min-height:49px;padding-block:6px}
+}
+@media(max-height:620px){
+ .phone .players:not(:has(.player:nth-child(7))) .avatar{width:28cqh}
+ .phone .board .players{--min-row:80px}
+ .phone .numbers{gap:8px 7px;grid-template-rows:repeat(4,minmax(43px,1fr))}
+ .phone .numbers .tile,.phone .numbers .bonus{min-height:43px}
+ .phone .hand-nav{min-height:40px}
+ .phone .numbers .tile[data-num="lucky"] small{font-size:.68rem}
+}
+@media(max-width:370px){
+ .page.phone{--pad:11px;padding-inline:8px}
+ .phone .nav{gap:0}
+ .phone .newgame,.phone .exit,.phone .target{padding:0 8px;font-size:.78rem}
+ .phone .target svg,.phone .exit svg,.phone:lang(de) .newgame svg{display:none}
+ .phone .scored small{font-size:.72rem}
+ .phone .scored b{font-size:.9rem}
+ .phone .finish,.phone .results .save{font-size:.94rem}
+ .phone .section-title{gap:5px}
+ .phone .section-title .count{font-size:.74rem;padding-inline:6px}
+ .phone .person{gap:6px}
+ .phone .person .avatar{width:40px}
+ .phone .person h2{font-size:1.24rem}
+ .phone .method button{font-size:.84rem}
+ .phone .game-label{font-size:.75rem;padding:6px 7px;gap:3px}
+ .phone .hand-nav h1{font-size:1.05rem}
+ .phone .board .link{font-size:.81rem}
+ .phone .calc-line{font-size:.8rem}
+ .phone .hand .current strong small{font-size:.87rem}
+}
+.install{border-top:1px solid var(--line);margin-top:20px;padding-top:5px}
+.install summary{padding:10px 0;cursor:pointer;color:var(--green);font-weight:650}
+.install p{font-size:.91rem;line-height:1.45;margin:7px 0}
+.offline:not([hidden]){display:flex;align-items:center;gap:7px;color:var(--green);font-size:.92rem;margin:10px 0 0}
+.phone .toolbar:has(.exit) .target{display:none}
+@media(max-height:630px){
+  .phone .manual .keypad{gap:7px;grid-auto-rows:minmax(43px,1fr);margin-top:10px}
+  .phone .keypad button{min-height:43px}
+  .phone .manual input{height:51px}
+  .phone .manual{padding-top:0}
+  .phone .calc-line.warning{min-width:100px}
+}
+@media(max-width:375px){
+  .phone:lang(de) .finish svg{display:none}
+  .phone:lang(de) .finish{font-size:.88rem}
+}
