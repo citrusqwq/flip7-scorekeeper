@@ -2,6 +2,10 @@
 
 An independent scorekeeper for the physical card games Flip 7 and Flip 7 Voll Fies. It runs in a browser on phones and laptops. No accounts, API keys or server-side code are needed.
 
+**[Open the scorekeeper](https://citrusqwq.github.io/flip7-scorekeeper/)** or scan this code on your phone.
+
+[<img src="play-qr.png" width="164" height="164" alt="QR code for the public Flip 7 Scorekeeper">](https://citrusqwq.github.io/flip7-scorekeeper/)
+
 ## Play a round
 
 1. Choose Classic or Voll Fies. Each mode keeps a separate game.
@@ -38,11 +42,21 @@ node standalone.cjs
 
 The first command exercises [the scoring engine](docs/scoring.js). The second produces a self-contained `Flip-7-Scorekeeper.html` with the font and scripts embedded. Open it directly in a browser for offline use. The installable version uses the hosted files.
 
+## Update the live site
+
+GitHub Pages serves the root of `gh-pages`. The app source lives in `docs/` on `main`.
+
+When changing assets, update the cache version and, if needed, the file list in [sw.js](docs/sw.js). After committing changes on `main`, run these commands from the repository root to test and publish.
+
+```sh
+node checks.cjs && git push origin main && git subtree push --prefix docs origin gh-pages
+```
+
+Wait for the Pages deployment to finish, then check that the app loads online and offline.
+
 ## Publish a copy
 
 Use any HTTPS static host with `docs/` as the site root. For GitHub Pages choose **Settings → Pages → Deploy from a branch**, select **main** and **/docs**, then save. All app URLs are relative so the site can be served under a repository path.
-
-When changing assets, update the cache version and, if needed, the file list in [sw.js](docs/sw.js). Verify the app loads after going offline.
 
 ## License and credits
 
