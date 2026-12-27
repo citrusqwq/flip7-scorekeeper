@@ -46,15 +46,15 @@ The first command exercises [the scoring engine](docs/scoring.js). The second pr
 
 ## Update the live site
 
-GitHub Pages serves the root of `gh-pages`. The app source lives in `docs/` on `main`.
+GitHub Pages automatically publishes the contents of [docs/](docs/) when you push app changes to `main`.
 
-When changing assets, update the cache version and, if needed, the file list in [sw.js](docs/sw.js). After committing changes on `main`, run these commands from the repository root to test and publish.
+When changing assets, update the cache version and, if needed, the file list in [sw.js](docs/sw.js). Commit your changes on `main`, then run the checks and push from the repository root.
 
 ```sh
-node checks.cjs && git push origin main && git subtree push --prefix docs origin gh-pages
+node checks.cjs && git push origin main
 ```
 
-Wait for the Pages deployment to finish, then check that the app loads online and offline.
+Check the deployment in the repository’s **Actions** tab. Once it finishes, verify that the app loads online and offline.
 
 ## Publish a copy
 
